@@ -30,6 +30,10 @@ USER_CREDENTIALS = {
     "saif_ali": {
         "password": "123",         # كلمة المرور لسيف علي
         "folder": "سيف علي"       # اسم المجلد الخاص به
+    },
+    "ahmed": {
+        "password": "ahmed",       # كلمة المرور لأحمد (يمكنك تغييرها)
+        "folder": "أحمد"           # اسم المجلد الخاص به داخل templates
     }
 }
 
@@ -63,7 +67,7 @@ if not st.session_state["authenticated"]:
     st.write("يرجى إدخال اسم المستخدم ورمز الدخول للوصول إلى النماذج الخاصّة بك.")
 
     with st.form("login_form"):
-        username_input = st.text_input("اسم المستخدم (yousif / saif / ali / saif_ali)").strip().lower()
+        username_input = st.text_input("اسم المستخدم (yousif / saif / ali / saif_ali / ahmed)").strip().lower()
         password_input = st.text_input("رمز الدخول (كلمة المرور)", type="password").strip()
         submit_button = st.form_submit_button("تسجيل الدخول", type="primary")
 
@@ -137,8 +141,8 @@ else:
             filtered_templates = template_files
 
         selected_template = st.selectbox(
-            f"اختر النموذج المطلوب لـ ({risk_category}):", 
-            ["-- Select Template --"] + filtered_templates, 
+            f"اختر النموذج المطلوب لـ ({risk_category}):",
+            ["-- Select Template --"] + filtered_templates,
             key=f"template_select_{st.session_state['form_reset_key']}"
         )
 
@@ -151,7 +155,7 @@ else:
 
         office_name_en = st.text_input("Client Name EN (اسم العميل بالإنجليزي)")
         office_name_ar = st.text_input("Client Name Ar (اسم العميل بالعربي)")
-        
+
         merchant_id = st.text_input("Client ID / Merchant_ID", placeholder="أدخل رقم أو نص الـ ID")
         nature_of_activity = st.text_input("Nature of the Activity (طبيعة النشاط):")
 
@@ -175,18 +179,18 @@ else:
         def remove_first_page_content(doc):
             body = doc.element.body
             found_second_page = False
-            
+
             elements_to_remove = []
             for child in list(body):
                 xml_text = ''.join(child.itertext())
                 if "Client risk assessment form" in xml_text or "client name" in xml_text.lower():
                     found_second_page = True
-                
+
                 if not found_second_page:
                     elements_to_remove.append(child)
                 else:
                     break
-            
+
             for elem in elements_to_remove:
                 body.remove(elem)
 
@@ -197,7 +201,7 @@ else:
                     parent = elem.getparent()
                     if parent is not None:
                         parent.remove(elem)
-            
+
             for table in doc.tables:
                 for row in table.rows:
                     for cell in row.cells:
@@ -226,11 +230,11 @@ else:
         def replace_placeholders(doc, data):
             remove_first_page_content(doc)
             strip_form_fields(doc)
-            
-            replacements = {f"{{{{{key}}}}}" : val for key, val in data.items() if val}
+
+            replacements = {f"{{{{{key}}}}}": val for key, val in data.items() if val}
             if not replacements:
                 return
-                
+
             for p in doc.paragraphs:
                 replace_in_paragraph(p, replacements)
 
@@ -287,7 +291,7 @@ else:
 
         if st.button("معالجة وتجهيز المستند (PDF)", type="primary"):
             validation_errors = validate_inputs(office_name_en, office_name_ar, merchant_id)
-            
+
             if validation_errors:
                 for err in validation_errors:
                     st.error(err)
@@ -313,7 +317,7 @@ else:
                                 pdf_bytes = f.read()
 
                             st.success("🎉 تم تحديث المستند وحذف الصفحة الأولى وإصدار ملف الـ PDF بنجاح تام!")
-                            
+
                             st.download_button(
                                 label="📥 تنزيل المستند بصيغة PDF النهائي",
                                 data=pdf_bytes,
